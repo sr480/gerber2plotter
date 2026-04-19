@@ -50,6 +50,12 @@ def main() -> None:
     parser.add_argument("--rotate", type=float, default=0.0)
     parser.add_argument("--arc_segments", type=int, default=32)
     parser.add_argument(
+        "--blade_overlap",
+        type=float,
+        default=0.001,
+        help="Blade overlap compensation in inches (default: 0.001)",
+    )
+    parser.add_argument(
         "--debug_log",
         default="debug.log",
         help="Write extracted path list to this file (default: debug.log)",
@@ -84,6 +90,7 @@ def main() -> None:
     cutter.set(media_size=args.media_size)
     cutter.set(offset=(args.offset[0] + args.border[0] + 0.5, args.offset[1] + args.border[1] + 0.5))
     cutter.set(matrix=matrix)
+    cutter.set(blade_overlap=args.blade_overlap)
     cutter.start()
 
     if args.cut_mode == 0:

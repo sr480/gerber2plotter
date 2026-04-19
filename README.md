@@ -30,9 +30,24 @@ python gerber2plotter.py path/to/paste.gbr \
   --force 8,30 \
   --rotate 0 \
   --arc_segments 32 \
+  --blade_overlap 0.001 \
   --debug_log debug.log \
   > output.prn
 ```
+
+### Parameter Reference
+
+- `--offset x,y`: Cutter origin offset in **inches** (default: `4.0,0.5`).
+- `--border x,y`: Border around Gerber bounding box in **inches** (default: `1,1`).
+- `--matrix a,b c,d`: 2x2 linear transform for calibration (default identity).
+- `--speed s1[,s2...]`: Cutter speed per pass (default: `2,2`).
+- `--force f1[,f2...]`: Cutter force per pass (default: `8,30`).
+- `--cut_mode 0|1`: `0` for precision (line optimization), `1` for faster closed paths.
+- `--media_size x,y`: Media size in **inches** (default: `12,11`).
+- `--rotate deg`: Rotate geometry counterclockwise in degrees (default: `0`).
+- `--arc_segments n`: Segment count for arc approximation (default: `32`).
+- `--blade_overlap n`: Knife overlap compensation in **inches** (default: `0.001`).
+- `--debug_log path`: Debug output path (default: `debug.log`).
 
 Pipe output to the device node (Linux) or use `file2graphtec` tool to send the output to the cutter.
 
@@ -44,6 +59,7 @@ Pipe output to the device node (Linux) or use `file2graphtec` tool to send the o
 - A debug log listing all extracted strokes is written to `debug.log` by default.
 - Coordinates are converted from Gerber millimeters to inches before sending to the
   Graphtec protocol layer (matching the original cutter scaling).
+- Blade overlap compensation is configurable with `--blade_overlap` (inches).
 
 ## Fork & Contribution Notes
 

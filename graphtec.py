@@ -15,6 +15,7 @@ class Graphtec:
         self.offset = (4.0, 0.5)
         self.matrix = (1, 0, 0, 1)
         self.media_size = (12, 11)
+        self.blade_overlap = 0.001
 
     def emit(self, data: str) -> None:
         self.fd.write(data)
@@ -87,8 +88,8 @@ class Graphtec:
         dx = x2 - x1
         dy = y2 - y1
         theta = math.atan2(dy, dx)
-        dist_pre = -0.001
-        dist_post = 0.001
+        dist_pre = -self.blade_overlap
+        dist_post = self.blade_overlap
         dx1 = dist_pre * math.cos(theta)
         dy1 = dist_pre * math.sin(theta)
         dx2 = dist_post * math.cos(theta)
@@ -112,3 +113,5 @@ class Graphtec:
                 self.matrix = value
             elif key == "media_size":
                 self.media_size = value
+            elif key == "blade_overlap":
+                self.blade_overlap = value
