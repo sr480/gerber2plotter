@@ -19,6 +19,8 @@ from pygerber.gerberx3.parser2.apertures2.rectangle2 import Rectangle2
 from pygerber.gerberx3.parser2.apertures2.obround2 import Obround2
 from pygerber.gerberx3.parser2.apertures2.polygon2 import Polygon2
 
+MM_TO_INCH = 1.0 / 25.4
+
 Point = Tuple[float, float]
 Stroke = List[Point]
 
@@ -35,7 +37,10 @@ def _decimal_to_float(value: Decimal) -> float:
 
 
 def _vector_to_point(vector) -> Point:
-    return (_decimal_to_float(vector.x.as_millimeters()), _decimal_to_float(vector.y.as_millimeters()))
+    return (
+        _decimal_to_float(vector.x.as_millimeters()) * MM_TO_INCH,
+        _decimal_to_float(vector.y.as_millimeters()) * MM_TO_INCH,
+    )
 
 
 def _approximate_arc(command: Arc2, segments: int) -> Stroke:
@@ -49,11 +54,17 @@ def _approximate_arc(command: Arc2, segments: int) -> Stroke:
 
     start_vec = start - center
     end_vec = end - center
-    radius = float(start_vec.length().as_millimeters())
+    radius = float(start_vec.length().as_millimeters()) * MM_TO_INCH
 
     # Compute angles in radians.
-    start_angle = math.atan2(float(start_vec.y.as_millimeters()), float(start_vec.x.as_millimeters()))
-    end_angle = math.atan2(float(end_vec.y.as_millimeters()), float(end_vec.x.as_millimeters()))
+    start_angle = math.atan2(
+        float(start_vec.y.as_millimeters()),
+        float(start_vec.x.as_millimeters()),
+    )
+    end_angle = math.atan2(
+        float(end_vec.y.as_millimeters()),
+        float(end_vec.x.as_millimeters()),
+    )
 
     # Determine direction based on command class (CW vs CCW)
     clockwise = command.__class__.__name__ != "CCArc2"
@@ -70,8 +81,8 @@ def _approximate_arc(command: Arc2, segments: int) -> Stroke:
     points: Stroke = []
     for i in range(segments + 1):
         angle = start_angle + step * i
-        x = float(center.x.as_millimeters()) + radius * math.cos(angle)
-        y = float(center.y.as_millimeters()) + radius * math.sin(angle)
+        x = _decimal_to_float(center.x.as_millimeters()) * MM_TO_INCH + radius * math.cos(angle)
+        y = _decimal_to_float(center.y.as_millimeters()) * MM_TO_INCH + radius * math.sin(angle)
         points.append((x, y))
     return points
 
@@ -109,17 +120,29 @@ def _flash_to_paths(command: Flash2, segments: int) -> List[Stroke]:
         return []
 
     if isinstance(aperture, Circle2):
-        radius = float(aperture.diameter.as_millimeters()) / 2.0
+        radius = float(aperture.diameter.as_millimeters()) * MM_TO_INCH / 2.0
         return [_circle_path(center, radius, segments)]
 
     if isinstance(aperture, Rectangle2):
-        return [_rectangle_path(center, aperture.x_size.as_millimeters(), aperture.y_size.as_millimeters())]
+        return [
+            _rectangle_path(
+                center,
+                aperture.x_size.as_millimeters(),
+                aperture.y_size.as_millimeters(),
+            )
+        ]
 
     if isinstance(aperture, Obround2):
-        return [_rectangle_path(center, aperture.x_size.as_millimeters(), aperture.y_size.as_millimeters())]
+        return [
+            _rectangle_path(
+                center,
+                aperture.x_size.as_millimeters(),
+                aperture.y_size.as_millimeters(),
+            )
+        ]
 
     if isinstance(aperture, Polygon2):
-        radius = float(aperture.outer_diameter.as_millimeters()) / 2.0
+        radius = float(aperture.outer_diameter.as_millimeters()) * MM_TO_INCH / 2.0
         return [_regular_polygon(center, radius, aperture.number_vertices, float(aperture.rotation))]
 
     return []
@@ -136,8 +159,8 @@ def _circle_path(center: Point, radius: float, segments: int) -> Stroke:
 
 
 def _rectangle_path(center: Point, width_mm: Decimal, height_mm: Decimal) -> Stroke:
-    width = float(width_mm)
-    height = float(height_mm)
+    width = float(width_mm) * MM_TO_INCH
+    height = float(height_mm) * MM_TO_INCH
     half_w = width / 2.0
     half_h = height / 2.0
     cx, cy = center

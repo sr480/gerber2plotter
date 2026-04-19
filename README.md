@@ -1,6 +1,9 @@
 # Gerber2Plotter (Python 3)
 
-Direct Gerber-to-Graphtec cutter pipeline using **pygerber** (no PDF/bitmap conversion).
+Direct Gerber-to-Graphtec cutter pipeline using **pygerber**.
+
+This project is a forked modernization of the original
+[pmonta/gerber2graphtec](https://github.com/pmonta/gerber2graphtec) tooling.
 
 ## Setup
 
@@ -31,8 +34,7 @@ python gerber2plotter.py path/to/paste.gbr \
   > output.prn
 ```
 
-Pipe output to the device node (Linux) or use the legacy `file2graphtec` tool from
-`gerber2graphtec/` to send the output to the cutter.
+Pipe output to the device node (Linux) or use `file2graphtec` tool to send the output to the cutter.
 
 ## Notes
 
@@ -40,3 +42,12 @@ Pipe output to the device node (Linux) or use the legacy `file2graphtec` tool fr
 - Cut paths are extracted from line/arc/region draw commands and fed into the same
   optimization logic used by the original `gerber2graphtec`.
 - A debug log listing all extracted strokes is written to `debug.log` by default.
+- Coordinates are converted from Gerber millimeters to inches before sending to the
+  Graphtec protocol layer (matching the original cutter scaling).
+
+## Fork & Contribution Notes
+
+- Original repository: [pmonta/gerber2graphtec](https://github.com/pmonta/gerber2graphtec)
+- This fork focuses on a Python 3 workflow and direct Gerber parsing (no PDF/bitmap
+  conversion). If you want upstream improvements, please open issues or PRs in the
+  original repository as well.

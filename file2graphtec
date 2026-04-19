@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+
+"""Send a Graphtec command file to a Silhouette cutter using libusb."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import usb1
+
+DEVICE_LIST = [
+    (0x0B4D, 0x1121),  # Silhouette Cameo
+    (0x0B4D, 0x1123),  # Silhouette Portrait
+    (0x0B4D, 0x1132),  # Silhouette Portrait 2
+]
+
+
+def open_graphtec_device(context: usb1.USBContext) -> usb1.USBDeviceHandle | None:
+    for vendor_id, product_id in DEVICE_LIST:
+        device = context.openByVendorIDAndProductID(vendor_id, product_id)
+        if device is not None:
+            return device
+    return None
+
+
+def read_input(path: str | None) -> bytes:
+    if path is None:
+        return sys.stdin.buffer.read()
+    return Path(path).read_bytes()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Send a file to a Graphtec cutter via libusb.")
+    parser.add_argument("file", nargs="?", help="Graphtec command file (defaults to stdin)")
+    parser.add_argument(
+        "--chunk",
+        type=int,
+        default=8,
+        help="Chunk size for USB bulk writes (default: 8)",
+    )
+    args = parser.parse_args()
+
+    data = read_input(args.file)
+
+    context = usb1.USBContext()
+    device = open_graphtec_device(context)
+
+    if device is None:
+        sys.stderr.write("No Graphtec device found.\n")
+        sys.exit(1)
+
+    device.claimInterface(0)
+
+    endpoint = 1
+    for idx in range(0, len(data), args.chunk):
+        device.bulkWrite(endpoint, data[idx : idx + args.chunk])
+
+
+if __name__ == "__main__":
+    main()
