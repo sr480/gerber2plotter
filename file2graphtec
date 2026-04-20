@@ -42,6 +42,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if args.file is None and sys.stdin.isatty():
+        parser.error("missing file argument (or pipe data via stdin)")
+
     data = read_input(args.file)
 
     context = usb1.USBContext()

@@ -16,13 +16,13 @@ pip install -r requirements.txt
 ## Usage
 
 ```bash
-python gerber2plotter.py path/to/paste.gbr > output.prn
+gerber2plotter path/to/paste.gbr > output.prn
 ```
 
 Common options:
 
 ```bash
-python gerber2plotter.py path/to/paste.gbr \
+gerber2plotter path/to/paste.gbr \
   --offset 4.0,0.5 \
   --border 1,1 \
   --matrix 1,0 0,1 \
