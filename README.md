@@ -51,6 +51,8 @@ python gerber2plotter.py path/to/paste.gbr \
 
 Pipe output to the device node (Linux) or use `file2graphtec` tool to send the output to the cutter.
 
+To disable border cutting entirely, pass `--border 0,0`.
+
 ## Notes
 
 - Parses Gerber files directly with **pygerber**.
